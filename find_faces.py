@@ -5,58 +5,37 @@
 #
 # this equals linear running time
 
-from collections import defaultdict
+def find_faces(G, ccw_next_index):
 
-# no. of vertices
-n = int(input())
+    faces = []
 
-# no. of edges
-m = int(input())
+    used_edges = set()
 
-# planar graph, each vertex maps to an ordered list of neighbour vertices in clockwise order
-G = {}
+    for v, neighbors in G.items():
+        for u in neighbors:    
+            face = [v]
+            
+            prev = v
+            current = u
+            while(current != v):
+                if (prev, current) in used_edges: # half-edge has already been seen and used
+                    break
+                
+                used_edges.add((prev,current))
+                face.append(current)
+                
+                # find next neighbor in counter-clockwise order
+                next_index = ccw_next_index[current][prev]
 
-# get next counterclockwise neighbor index from edge 
-ccw_next_index = defaultdict(lambda: defaultdict(lambda: defaultdict(int)))
+                prev = current
+                current = G[current][next_index]
 
-# get edges
-for v in range(n):
-    neighbors = list(map(int, input().split()))
-
-    for i, u in enumerate(neighbors):
-        ccw_next_index[v][u] = (i - 1) % len(neighbors)
+            # add face to faces
+            if (current == v):
+                faces.append(face)
     
-    G[v] = neighbors
+    return (faces, max(faces, key=len))
 
-f
 
-faces = []
 
-used_edges = set()
 
-for v, neighbors in G.items():
-    for u in neighbors:    
-        face = [v]
-        
-        prev = v
-        current = u
-        while(current != v):
-            if (prev, current) in used_edges: # half-edge has already been seen and used
-                break
-            
-            used_edges.add((prev,current))
-            face.append(current)
-            
-            # find next neighbor in counter-clockwise order
-            # next_index = (G[current].index(prev) - 1) % len(G[current])
-            next_index = ccw_next_index[current][prev]
-
-            prev = current
-            current = G[current][next_index]
-
-        # add face to faces
-        if (current == v):
-            faces.append(face)
-
-print(faces)
-print("outer face: ", max(faces, key=len))
