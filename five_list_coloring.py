@@ -1,6 +1,7 @@
 from collections import defaultdict
 from collections import deque
 from find_faces import find_faces
+from color_checker import color_checker
 
 # no. of vertices
 n = int(input())
@@ -13,6 +14,7 @@ G = {}
 
 # get next counterclockwise neighbor index from edge 
 ccw_next_index = defaultdict(lambda: defaultdict(int))
+cw_next_index = defaultdict(lambda: defaultdict(int))
 
 # get edges for each vertex, enumarated starting at 0 
 for v in range(n):
@@ -20,16 +22,12 @@ for v in range(n):
 
     for i, u in enumerate(neighbors):
         ccw_next_index[v][u] = (i - 1) % len(neighbors)
+        cw_next_index[v][u] = (i + 1) % len(neighbors)
     
     G[v] = neighbors
 
 faces, outer_face = find_faces(G, ccw_next_index)
 print("outer face", outer_face)
-nxt = {}
-prv = {}
-for i, v in enumerate(outer_face):
-    nxt[v] = outer_face[(i + 1) % len(outer_face)]
-    prv[v] = outer_face[(i - 1) % len(outer_face)]
 
 # color list L 
 L = {}
@@ -72,10 +70,11 @@ def color(C):
     global coloring
     global L
 
-    print(C)
+    
     # base case - triangle
     if len(C) == 3:
-
+        print("color triangle", C)
+        
         order = []
         for v in C:
             if coloring[v] != -1:
@@ -103,8 +102,10 @@ def color(C):
         if chord is None:
             print("no chords")
 
+            # find v1, v2, vp and vp-1
             vs = find_vs(C)
-            
+
+            # if no vertices are already colored, then choose vs here
             if vs is None:
                 vs = C[0], C[-1], C[1], C[2]
                 coloring[C[0]] = next(c for c in L[C[0]])
@@ -114,11 +115,16 @@ def color(C):
 
             print(v1, v2, vp, vp_1)
 
-            i = G[vp].index(v1)
-            j = G[vp].index(vp_1)
-
-            P = G[vp][i:j + 1] if i <= j else G[vp][i:] + G[vp][:j + 1]
+            # build P (path of clockwise neighbors of vp from v1 to vp-1)
+            P = [v1]
+            u = G[vp][cw_next_index[vp][v1]]
+            while(True):
+                P.append(u)
+                if u == vp_1:
+                    break
+                u = G[vp][cw_next_index[vp][u]]
             
+            print(P)
             L[vp] = L[vp] - {coloring[v1]}
 
             [x, y] = list(L[vp])[:2]
@@ -128,8 +134,8 @@ def color(C):
                     L[u] = L[u] - {x, y}
 
             vp_i = C.index(vp)
-            C_prime = C[:vp_i] + P + C[vp_i + 2:]
-            print(C_prime)
+            C_prime = C[:vp_i-1] + P + C[vp_i + 2:]
+            print("remove", vp, "new C:", C_prime)
             color(C_prime)
 
             # now color vp
@@ -140,6 +146,7 @@ def color(C):
         else: 
             # split on chord
             C1, C2 = split_on_chord(C, chord)
+            print("found chord, splitting to", C1, "and", C2)
             color(C1)
             color(C2)
             return
@@ -148,3 +155,6 @@ def color(C):
             
 color(outer_face)
 print(coloring)
+
+valid = color_checker(G, coloring)
+print("color validity is", valid)
