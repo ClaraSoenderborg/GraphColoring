@@ -33,8 +33,11 @@ def find_faces(G, ccw_next_index):
             # add face to faces
             if (current == v):
                 faces.append(face)
+
+    outer_face = max(faces, key=len)
+    faces.remove(outer_face)
     
-    return (faces, max(faces, key=len))
+    return (faces, outer_face)
 
 
 
