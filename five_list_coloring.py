@@ -83,9 +83,7 @@ def color(C):
     
     # base case - triangle
     if is_triangle(C):
-        
-        print("color triangle", C)
-        
+                
         order = []
         for v in C:
             if coloring[v] != -1:
@@ -111,8 +109,6 @@ def color(C):
         chord = find_chord(C)
 
         if chord is None:
-            print("no chords")
-
             # find v1, v2, vp and vp-1
             vs = find_vs(C)
 
@@ -124,7 +120,6 @@ def color(C):
 
             v1, v2, vp, vp_1 = vs
 
-            print(v1, v2, vp, vp_1)
 
             # build P (path of clockwise neighbors of vp from v1 to vp-1)
             P = [v1]
@@ -135,7 +130,6 @@ def color(C):
                     break
                 u = G[vp][cw_next_index[vp][u]]
 
-            print(P)
             L[vp] = L[vp] - {coloring[v1]}
 
             [x, y] = list(L[vp])[:2]
@@ -146,7 +140,6 @@ def color(C):
 
             vp_i = C.index(vp)
             C_prime = C[:vp_i-1] + P + C[vp_i + 2:]
-            print("remove", vp, "new C:", C_prime)
             color(C_prime)
 
             # now color vp
@@ -157,7 +150,6 @@ def color(C):
         else: 
             # split on chord
             C1, C2 = split_on_chord(C, chord)
-            print("found chord", chord, ", splitting to", C1, "and", C2)
             color(C1)
             color(C2)
             return
