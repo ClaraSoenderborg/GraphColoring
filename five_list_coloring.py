@@ -6,9 +6,6 @@ from color_checker import color_checker
 # no. of vertices
 n = int(input())
 
-# no. of edges
-m = int(input())
-
 # planar graph, each vertex maps to an ordered list of neighbour vertices in clockwise order
 G = {}
 
@@ -28,6 +25,7 @@ for v in range(n):
 
 faces, outer_face = find_faces(G, ccw_next_index)
 print("outer face", outer_face)
+
 
 # color list L 
 L = {}
@@ -64,6 +62,18 @@ def find_vs(C):
             return v1, v2, vp, vp_1
     return None
     
+def is_triangle(C):
+    if len(C) != 3:
+        return False
+
+    C_set = set(C)
+
+    for f in faces:
+        if len(f) == 3 and set(f) == C_set:
+            return True
+
+    return False
+
 
 # takes cycle, chords in cycle
 def color(C):
@@ -72,7 +82,8 @@ def color(C):
 
     
     # base case - triangle
-    if len(C) == 3:
+    if is_triangle(C):
+        
         print("color triangle", C)
         
         order = []
@@ -123,7 +134,7 @@ def color(C):
                 if u == vp_1:
                     break
                 u = G[vp][cw_next_index[vp][u]]
-            
+
             print(P)
             L[vp] = L[vp] - {coloring[v1]}
 
@@ -146,7 +157,7 @@ def color(C):
         else: 
             # split on chord
             C1, C2 = split_on_chord(C, chord)
-            print("found chord, splitting to", C1, "and", C2)
+            print("found chord", chord, ", splitting to", C1, "and", C2)
             color(C1)
             color(C2)
             return
