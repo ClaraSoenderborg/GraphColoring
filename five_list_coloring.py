@@ -2,6 +2,7 @@ from collections import defaultdict
 from collections import deque
 from find_faces import find_faces
 from color_checker import color_checker
+from double_linked_list import *
 
 # no. of vertices
 n = int(input())
@@ -24,6 +25,7 @@ for v in range(n):
     G[v] = neighbors
 
 faces, outer_face = find_faces(G, ccw_next_index)
+
 print("outer face", outer_face)
 
 
@@ -36,62 +38,67 @@ for v in range(n):
 coloring = [-1] * n
 
 
-def find_chord(C):
-    for i, v in enumerate(C):
-        l = C[(i + 1) % len(C)]
-        r = C[(i - 1) % len(C)]
+def find_chord(cyc):
+    for v, node in cyc.nodes.items():
+        l, r = node.prev.data, node.next.data
         for u in G[v]:
-            if u in C and u != l and u != r:
+            if u in cyc and u != l and u != r:
                 return v, u
     return None
+
+
+
+def find_vs(head):
+    current = head
+    while True:
+        v1 = current.data
+        v2 = current.prev.data
+        vp = current.next.data
+        vp_1 = current.next.next.data
         
-def split_on_chord(C, chord): 
-    min_i, max_i = sorted(C.index(v) for v in chord)
-
-    C1 = C[:min_i+1] + C[max_i:]
-    C2 = C[min_i:max_i+1]
-    return C1, C2
-
-def find_vs(C):
-    for i, v1 in enumerate(C):
-        v2 = C[(i-1) % len(C)]
-        vp = C[(i+1) % len(C)]
-        vp_1 = C[(i+2) % len(C)]
-
         if coloring[v1] != -1 and coloring[v2] != -1:
             return v1, v2, vp, vp_1
-    return None
+        
+        current = current.next
+        if current == head:
+            break
     
-def is_triangle(C):
-    if len(C) != 3:
+    return None
+
+    
+def is_triangle(cyc):
+    if len(cyc) > 3:
         return False
 
-    C_set = set(C)
+    for v, node in cyc.nodes.items():
+        l, r = node.prev.data, node.next.data
+        
+        if G[v][cw_next_index[v][l]] != r:
+            return False
 
-    for f in faces:
-        if len(f) == 3 and set(f) == C_set:
-            return True
-
-    return False
+    return True
 
 
 # takes cycle, chords in cycle
-def color(C):
+def color(cyc, v1, v2):
     global coloring
     global L
-
     
     # base case - triangle
-    if is_triangle(C):
-                
-        order = []
-        for v in C:
-            if coloring[v] != -1:
-                order.append(v)
-
-        order.extend(v for v in C if v not in order)
-
-        v1, v2, v3 = order
+    if is_triangle(cyc):
+        v3 = None
+        if v1 is None and v2 is None:
+            v1 = cyc.head.data     
+            v2 = cyc.head.next.data
+            v3 = cyc.head.next.next.data
+        else:  
+            current = cyc.head
+            while True:
+                if current.data != v1 and current.data != v2:
+                    v3 = current.data
+                current = current.next
+                if current == cyc.head:
+                    break
             
         if coloring[v1] == -1:
             coloring[v1] = next(c for c in L[v1])
@@ -104,43 +111,46 @@ def color(C):
 
         return
         
-    else: 
+    else:  
 
-        chord = find_chord(C)
+        chord = find_chord(cyc)
+        
 
         if chord is None:
             # find v1, v2, vp and vp-1
-            vs = find_vs(C)
+            vp = vp_1 = None
+            if v1 is None and v2 is None:
+                v1 = cyc.head.data
+                v2 = cyc.head.prev.data
+                coloring[v1] = next(c for c in L[v1])
+                coloring[v2] = next(c for c in L[v2] if c != coloring[v1])
 
-            # if no vertices are already colored, then choose vs here
-            if vs is None:
-                vs = C[0], C[-1], C[1], C[2]
-                coloring[C[0]] = next(c for c in L[C[0]])
-                coloring[C[-1]] = next(c for c in L[C[-1]] if c != coloring[C[0]])
-
-            v1, v2, vp, vp_1 = vs
-
-
-            # build P (path of clockwise neighbors of vp from v1 to vp-1)
-            P = [v1]
-            u = G[vp][cw_next_index[vp][v1]]
-            while(True):
-                P.append(u)
-                if u == vp_1:
-                    break
-                u = G[vp][cw_next_index[vp][u]]
+            vp_node = cyc.nodes[v1].next
+            vp = vp_node.data
+            
+            vp_1 = vp_node.next.data
 
             L[vp] = L[vp] - {coloring[v1]}
-
+            
             [x, y] = list(L[vp])[:2]
 
-            for u in P:
-                if u != v1 and u != vp_1:
-                    L[u] = L[u] - {x, y}
+            # build P (path of clockwise neighbors of vp from v1 to vp-1)
+            P_head = None
+            u = G[vp][cw_next_index[vp][v1]]
+            while(True):
+                if u == vp_1:
+                    break
+                
+                P_head = insert_at_end(P_head, u)
 
-            vp_i = C.index(vp)
-            C_prime = C[:vp_i-1] + P + C[vp_i + 2:]
-            color(C_prime)
+                # update color list of neighbor to vp
+                L[u] = L[u] - {x, y}
+                
+                u = G[vp][cw_next_index[vp][u]]
+
+
+            cyc.replace(vp, P_head)
+            color(cyc, v1, v2)
 
             # now color vp
             coloring[vp] = next(c for c in [x,y] if c != coloring[vp_1])
@@ -149,14 +159,22 @@ def color(C):
 
         else: 
             # split on chord
-            C1, C2 = split_on_chord(C, chord)
-            color(C1)
-            color(C2)
+            cyc1, cyc2 = cyc.split(chord)
+
+            # find which cycle v1 and v2 exist on
+            if v1 in cyc2.nodes.keys() and v2 in cyc2.nodes.keys():
+                c1, c2 = cyc2, cyc1
+            else: 
+                c1, c2 = cyc1, cyc2
+            
+            color(c1, v1, v2)
+            color(c2, chord[1], chord[0])
+            
             return
         
 
             
-color(outer_face)
+color(list2cycle(outer_face), None, None)
 print(coloring)
 
 valid = color_checker(G, coloring)

@@ -1,9 +1,11 @@
+from double_linked_list import *
 
 # time complexity
 # - building ccw_next_index takes 2m, which is O(n)
 # - actual algorithm iterates through all edges twice. Also 2m, which is O(n)
 #
 # this equals linear running time
+
 
 def find_faces(G, ccw_next_index):
 
@@ -35,6 +37,9 @@ def find_faces(G, ccw_next_index):
                 faces.append(face)
 
     outer_face = max(faces, key=len)
+
+    #is_outer_face = [i in outer_face for i in range(len(G))]
+
     faces.remove(outer_face)
     
     return (faces, outer_face)
