@@ -48,23 +48,6 @@ def find_chord(cyc):
 
 
 
-def find_vs(head):
-    current = head
-    while True:
-        v1 = current.data
-        v2 = current.prev.data
-        vp = current.next.data
-        vp_1 = current.next.next.data
-        
-        if coloring[v1] != -1 and coloring[v2] != -1:
-            return v1, v2, vp, vp_1
-        
-        current = current.next
-        if current == head:
-            break
-    
-    return None
-
     
 def is_triangle(cyc):
     if len(cyc) > 3:
@@ -80,31 +63,16 @@ def is_triangle(cyc):
 
 
 # takes cycle, chords in cycle
-def color(cyc, v1, v2):
+def color(cyc):
     global coloring
     global L
+
+    v1 = cyc.head.data
+    v2 = cyc.head.prev.data
     
     # base case - triangle
     if is_triangle(cyc):
-        v3 = None
-        if v1 is None and v2 is None:
-            v1 = cyc.head.data     
-            v2 = cyc.head.next.data
-            v3 = cyc.head.next.next.data
-        else:  
-            current = cyc.head
-            while True:
-                if current.data != v1 and current.data != v2:
-                    v3 = current.data
-                current = current.next
-                if current == cyc.head:
-                    break
-            
-        if coloring[v1] == -1:
-            coloring[v1] = next(c for c in L[v1])
-
-        if coloring[v2] == -1:
-            coloring[v2] = next(c for c in L[v2] if c != coloring[v1])
+        v3 = cyc.head.next.data
 
         if coloring[v3] == -1:
             coloring[v3] = next(c for c in L[v3] if c != coloring[v1] and c != coloring[v2])
@@ -118,13 +86,7 @@ def color(cyc, v1, v2):
 
         if chord is None:
             # find v1, v2, vp and vp-1
-            vp = vp_1 = None
-            if v1 is None and v2 is None:
-                v1 = cyc.head.data
-                v2 = cyc.head.prev.data
-                coloring[v1] = next(c for c in L[v1])
-                coloring[v2] = next(c for c in L[v2] if c != coloring[v1])
-
+            
             vp_node = cyc.nodes[v1].next
             vp = vp_node.data
             
@@ -148,9 +110,10 @@ def color(cyc, v1, v2):
                 
                 u = G[vp][cw_next_index[vp][u]]
 
-
+            # remove vp and update cycle to include vp's neighbours
             cyc.replace(vp, P_head)
-            color(cyc, v1, v2)
+            
+            color(cyc)
 
             # now color vp
             coloring[vp] = next(c for c in [x,y] if c != coloring[vp_1])
@@ -166,20 +129,27 @@ def color(cyc, v1, v2):
                 c1, c2 = cyc2, cyc1
             else: 
                 c1, c2 = cyc1, cyc2
-
-            color(c1, v1, v2)
+            
+            c1.head = c1.nodes[v1]
+            color(c1)
 
             a, b = chord
-            if c2.nodes[a].next == c2.nodes[b]:
-                color(c2, b, a)
-            else:
-                color(c2, a, b)
+            a_node, b_node = c2.nodes[a], c2.nodes[b]
+            c2.head = b_node if a_node.next == b_node else a_node
+
+            color(c2)
             
             return
         
+cycle = list2cycle(outer_face)
 
+# begin by coloring two vertices on an arbitrary edge in outer cycle
+v1 = cycle.head.data
+v2 = cycle.head.prev.data
+coloring[v1] = next(c for c in L[v1])
+coloring[v2] = next(c for c in L[v2] if c != coloring[v1])
             
-color(list2cycle(outer_face), None, None)
+color(cycle)
 print(coloring)
 
 valid = color_checker(G, coloring)
