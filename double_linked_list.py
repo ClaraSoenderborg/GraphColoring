@@ -46,9 +46,37 @@ class Cycle:
         node1 = self.nodes[v1]
         node2 = self.nodes[v2]
         head1, head2 = split_cycle(node1, node2)
-        return Cycle(head1), Cycle(head2)
 
-        # can do something smarter here by finding smallest cycle and updating nodes
+        # find shortest cycle 
+        current1, current2 = head1.next, head2.next
+        while current1 != head1 and current2 != head2:
+            current1 = current1.next
+            current2 = current2.next
+
+        (short, long) = (head1, head2) if current1 == head1 else (head2, head1)
+
+        # remove shortest cycle nodes from existing dict and create new
+        short_nodes = {}
+        current = short
+        while True:
+            short_nodes[current.data] = current
+            del self.nodes[current.data]
+            current = current.next
+            if current == short:
+                break
+
+        if long == head1:
+            # head1 contains the original chord endpoint nodes
+            self.nodes[v1] = node1
+            self.nodes[v2] = node2
+        else:
+            # head2 starts at the copied v2 node, next node is copied v1
+            self.nodes[v2] = long
+            self.nodes[v1] = long.next
+
+        
+        return Cycle(short, short_nodes), Cycle(long, self.nodes)
+
 
 
 def list2cycle(list):

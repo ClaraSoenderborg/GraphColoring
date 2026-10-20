@@ -166,9 +166,14 @@ def color(cyc, v1, v2):
                 c1, c2 = cyc2, cyc1
             else: 
                 c1, c2 = cyc1, cyc2
-            
+
             color(c1, v1, v2)
-            color(c2, chord[1], chord[0])
+
+            a, b = chord
+            if c2.nodes[a].next == c2.nodes[b]:
+                color(c2, b, a)
+            else:
+                color(c2, a, b)
             
             return
         
