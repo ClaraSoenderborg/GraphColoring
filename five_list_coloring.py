@@ -28,11 +28,10 @@ faces, outer_face = find_faces(G, ccw_next_index)
 
 print("outer face", outer_face)
 
-
 # color list L 
-L = {}
+L = [0] * n
 for v in range(n):
-    L[v] = set(map(int, input().split()))
+    L[v] = list(map(int, input().split()))
 
 # final coloring
 coloring = [-1] * n
@@ -90,9 +89,9 @@ def color(cyc):
             
             vp_1 = vp_node.next.data
 
-            L[vp] = L[vp] - {coloring[v1]}
+            if coloring[v1] in L[vp]: L[vp].remove(coloring[v1])
             
-            [x, y] = list(L[vp])[:2]
+            [x, y] = L[vp][:2]
 
             # build P (path of clockwise neighbors of vp from v1 to vp-1)
             P_head = None
@@ -104,7 +103,8 @@ def color(cyc):
                 P_head = insert_at_end(P_head, u)
 
                 # update color list of neighbor to vp
-                L[u] = L[u] - {x, y}
+                if x in L[u]: L[u].remove(x)
+                if y in L[u]: L[u].remove(y)
                 
                 u = G[vp][cw_next_index[vp][u]]
 
