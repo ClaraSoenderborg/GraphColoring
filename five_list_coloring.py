@@ -8,7 +8,7 @@ from double_linked_list import *
 n = int(input())
 
 # planar graph, each vertex maps to an ordered list of neighbour vertices in clockwise order
-G = {}
+G = [-1] * n
 
 # get next counterclockwise neighbor index from edge 
 ccw_next_index = defaultdict(lambda: defaultdict(int))
@@ -47,8 +47,6 @@ def find_chord(cyc):
     return None
 
 
-
-    
 def is_triangle(cyc):
     if len(cyc) > 3:
         return False

@@ -13,7 +13,7 @@ def find_faces(G, ccw_next_index):
 
     used_edges = set()
 
-    for v, neighbors in G.items():
+    for v, neighbors in enumerate(G):
         for u in neighbors:    
             face = [v]
             

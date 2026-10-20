@@ -1,5 +1,5 @@
 def color_checker(G, coloring):
-    for v, neighbors in G.items():
+    for v, neighbors in enumerate(G):
         c = coloring[v]
         for u in neighbors:
             if coloring[u] == c or coloring[u] == -1:
