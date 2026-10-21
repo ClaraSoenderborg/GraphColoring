@@ -42,18 +42,22 @@ class Cycle:
         del self.nodes[replace_v]
 
     def split(self, chord):
-        v1, v2 = chord
-        node1 = self.nodes[v1]
-        node2 = self.nodes[v2]
-        head1, head2 = split_cycle(node1, node2)
+        a, b = chord
+        node1 = self.nodes[a]
+        node2 = self.nodes[b]
+        
+        # split cycle into left and right
+        left, right = split_cycle(node1, node2)        
 
         # find shortest cycle 
-        current1, current2 = head1.next, head2.next
-        while current1 != head1 and current2 != head2:
+        current1, current2 = left.next, right.next
+        while current1 != left and current2 != right:
             current1 = current1.next
             current2 = current2.next
 
-        (short, long) = (head1, head2) if current1 == head1 else (head2, head1)
+        left_short = current1 == left
+        
+        (short, long) = (left, right) if left_short else (right, left)
 
         # remove shortest cycle nodes from existing dict and create new
         short_nodes = {}
@@ -65,17 +69,19 @@ class Cycle:
             if current == short:
                 break
 
-        if long == head1:
-            # head1 contains the original chord endpoint nodes
-            self.nodes[v1] = node1
-            self.nodes[v2] = node2
+        # re-register chord endpoints in the long cycle nodes.
+        if left_short:
+            self.nodes[a] = right       # a2
+            self.nodes[b] = right.prev  # b2
         else:
-            # head2 starts at the copied v2 node, next node is copied v1
-            self.nodes[v2] = long
-            self.nodes[v1] = long.next
+            self.nodes[a] = node1        # a
+            self.nodes[b] = node2        # b
 
+        # return in order: left, right
+        if left_short:
+            return Cycle(short, short_nodes), Cycle(long, self.nodes)
         
-        return Cycle(short, short_nodes), Cycle(long, self.nodes)
+        return Cycle(long, self.nodes), Cycle(short, short_nodes)
 
 
 
@@ -138,4 +144,4 @@ def split_cycle(a, b):
     a.next = b
     b.prev = a
 
-    return a, b2
+    return b, a2

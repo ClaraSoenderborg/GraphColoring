@@ -36,15 +36,41 @@ for v in range(n):
 # final coloring
 coloring = [-1] * n
 
+chords = deque() 
 
-def find_chord(cyc):
-    for v, node in cyc.nodes.items():
-        l, r = node.prev.data, node.next.data
-        for u in G[v]:
-            if u in cyc and u != l and u != r:
-                return v, u
-    return None
+# find chords either for entire cycle (default) or only for new vertices in cycle
+def find_chords(cyc, vertices_head = None):
+    global chords
 
+    found_chords = set()
+
+    head = vertices_head if vertices_head else cyc.head
+    current = head
+    while True:
+        v = current.data
+        l, r = current.prev.data, current.next.data
+        u = G[v][cw_next_index[v][l]]
+
+        # go trough all inner neighbors of v
+        while True:
+            if u == r:
+                break
+            
+            if u in cyc:
+                if (u, current.data) in found_chords:
+                    # found reverse chord, therefore all chords are found
+                    return
+                
+                chords.append((current.data, u))
+                found_chords.add((current.data, u))
+            
+            u = G[v][cw_next_index[v][u]]
+            
+        
+        current = current.next
+        if current == head:
+            break
+    
 
 def is_triangle(cyc):
     if len(cyc) > 3:
@@ -63,6 +89,7 @@ def is_triangle(cyc):
 def color(cyc):
     global coloring
     global L
+    global chords
 
     v1 = cyc.head.data
     v2 = cyc.head.prev.data
@@ -77,13 +104,9 @@ def color(cyc):
         return
         
     else:  
+        # no chords, do inductive step
+        if len(chords) == 0: 
 
-        chord = find_chord(cyc)
-        
-
-        if chord is None:
-            # find v1, v2, vp and vp-1
-            
             vp_node = cyc.nodes[v1].next
             vp = vp_node.data
             
@@ -110,6 +133,8 @@ def color(cyc):
 
             # remove vp and update cycle to include vp's neighbours
             cyc.replace(vp, P_head)
+
+            find_chords(cyc, P_head)
             
             color(cyc)
 
@@ -118,23 +143,25 @@ def color(cyc):
 
             return
 
+        # chord found, split cycle
         else: 
+            chord = chords.pop()
+
             # split on chord
-            cyc1, cyc2 = cyc.split(chord)
+            left, right = cyc.split(chord)
+
 
             # find which cycle v1 and v2 exist on
-            if v1 in cyc2.nodes.keys() and v2 in cyc2.nodes.keys():
-                c1, c2 = cyc2, cyc1
+            # can we ensure v1,v2 always exists on left cycle? 
+            if v1 in right.nodes.keys() and v2 in right.nodes.keys():
+                c1, c2 = right, left
             else: 
-                c1, c2 = cyc1, cyc2
-            
+                c1, c2 = left, right
+
+            # ensure head is v1, can we always ensure this?
             c1.head = c1.nodes[v1]
+            
             color(c1)
-
-            a, b = chord
-            a_node, b_node = c2.nodes[a], c2.nodes[b]
-            c2.head = b_node if a_node.next == b_node else a_node
-
             color(c2)
             
             return
@@ -146,9 +173,12 @@ v1 = cycle.head.data
 v2 = cycle.head.prev.data
 coloring[v1] = next(c for c in L[v1])
 coloring[v2] = next(c for c in L[v2] if c != coloring[v1])
-            
+
+# build chords stack for initial cycle
+find_chords(cycle)
+
 color(cycle)
-print(coloring)
+print("Coloring:", coloring)
 
 valid = color_checker(G, coloring)
-print("color validity is", valid)
+print("Color validity is", valid)
