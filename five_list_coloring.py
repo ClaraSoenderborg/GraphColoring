@@ -39,12 +39,12 @@ coloring = [-1] * n
 chords = deque() 
 
 # find chords either for entire cycle (default) or only for new vertices in cycle
-def find_chords(cyc, vertices_head = None):
+def find_chords(cyc, stop_vertex = None):
     global chords
 
     found_chords = set()
 
-    head = vertices_head if vertices_head else cyc.head
+    head = cyc.head
     current = head
     while True:
         v = current.data
@@ -57,18 +57,16 @@ def find_chords(cyc, vertices_head = None):
                 break
             
             if u in cyc:
-                if (u, current.data) in found_chords:
-                    # found reverse chord, therefore all chords are found
-                    return
-                
-                chords.append((current.data, u))
-                found_chords.add((current.data, u))
+                if (u, current.data) not in found_chords:
+                    # chord isnt already found
+                    chords.append((current.data, u))
+                    found_chords.add((current.data, u))
             
             u = G[v][cw_next_index[v][u]]
             
         
         current = current.next
-        if current == head:
+        if current == head or current.data == stop_vertex:
             break
     
 
@@ -106,7 +104,6 @@ def color(cyc):
     else:  
         # no chords, do inductive step
         if len(chords) == 0: 
-
             vp_node = cyc.nodes[v1].next
             vp = vp_node.data
             
@@ -131,11 +128,13 @@ def color(cyc):
                 
                 u = G[vp][cw_next_index[vp][u]]
 
+            
             # remove vp and update cycle to include vp's neighbours
             cyc.replace(vp, P_head)
 
-            find_chords(cyc, P_head)
-            
+            find_chords(cyc, vp_1)
+
+                        
             color(cyc)
 
             # now color vp
@@ -146,17 +145,11 @@ def color(cyc):
         # chord found, split cycle
         else: 
             chord = chords.pop()
-
+            
             # split on chord
             left, right = cyc.split(chord)
 
-
-            # find which cycle v1 and v2 exist on
-            # can we ensure v1,v2 always exists on left cycle? 
-            if v1 in right.nodes.keys() and v2 in right.nodes.keys():
-                c1, c2 = right, left
-            else: 
-                c1, c2 = left, right
+            c1, c2 = left, right
 
             # ensure head is v1, can we always ensure this?
             c1.head = c1.nodes[v1]
