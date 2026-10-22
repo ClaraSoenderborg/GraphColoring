@@ -70,12 +70,15 @@ class Cycle:
                 break
 
         # re-register chord endpoints in the long cycle nodes.
+        # and set left head to old head (maintain v1)
         if left_short:
             self.nodes[a] = right       # a2
             self.nodes[b] = right.prev  # b2
+            short = short_nodes[self.head.data]
         else:
             self.nodes[a] = node1        # a
             self.nodes[b] = node2        # b
+            long = self.nodes[self.head.data]
 
         # return in order: left, right
         if left_short:

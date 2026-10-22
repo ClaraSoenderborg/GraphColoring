@@ -148,14 +148,9 @@ def color(cyc):
             
             # split on chord
             left, right = cyc.split(chord)
-
-            c1, c2 = left, right
-
-            # ensure head is v1, can we always ensure this?
-            c1.head = c1.nodes[v1]
             
-            color(c1)
-            color(c2)
+            color(left)
+            color(right)
             
             return
         
