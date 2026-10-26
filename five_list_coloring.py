@@ -24,27 +24,23 @@ for v in range(n):
     
     G[v] = neighbors
 
-faces, outer_face = find_faces(G, ccw_next_index)
 
-print("outer face", outer_face)
+def update_cycle_nodes(cyc_head):
+    global cycle_node
 
-# color list L 
-L = [0] * n
-for v in range(n):
-    L[v] = list(map(int, input().split()))
-
-# final coloring
-coloring = [-1] * n
-
-chords = deque() 
+    current = cyc_head
+    while True:
+        cycle_node[current.data] = current
+        current = current.next
+        if current == cyc_head:
+            break
 
 # find chords either for entire cycle (default) or only for new vertices in cycle
-def find_chords(cyc, stop_vertex = None):
+def find_chords(head, stop_vertex = None):
     global chords
 
     found_chords = set()
 
-    head = cyc.head
     current = head
     while True:
         v = current.data
@@ -56,10 +52,10 @@ def find_chords(cyc, stop_vertex = None):
             if u == r:
                 break
             
-            if u in cyc:
+            if cycle_node[u] is not None: # neighbor u is in cycle
                 if (u, current.data) not in found_chords:
                     # chord isnt already found
-                    chords.append((current.data, u))
+                    chords.append((current, cycle_node[u]))
                     found_chords.add((current.data, u))
             
             u = G[v][cw_next_index[v][u]]
@@ -70,31 +66,38 @@ def find_chords(cyc, stop_vertex = None):
             break
     
 
-def is_triangle(cyc):
-    if len(cyc) > 3:
+def is_triangle(cyc_head):
+    if not cyc_head.is_triangle():
         return False
 
-    for v, node in cyc.nodes.items():
-        l, r = node.prev.data, node.next.data
+    current =  cyc_head
+    while True:
+        v = current.data
+        l, r = current.prev.data, current.next.data
         
         if G[v][cw_next_index[v][l]] != r:
             return False
+        
+        current = current.next
+        if current == cyc_head:
+            break
 
     return True
 
 
 # takes cycle, chords in cycle
-def color(cyc):
+def color(cyc_head):
     global coloring
     global L
     global chords
+    global cycle_node
 
-    v1 = cyc.head.data
-    v2 = cyc.head.prev.data
+    v1 = cyc_head.data
+    v2 = cyc_head.prev.data
     
     # base case - triangle
-    if is_triangle(cyc):
-        v3 = cyc.head.next.data
+    if is_triangle(cyc_head):
+        v3 = cyc_head.next.data
 
         if coloring[v3] == -1:
             coloring[v3] = next(c for c in L[v3] if c != coloring[v1] and c != coloring[v2])
@@ -104,7 +107,7 @@ def color(cyc):
     else:  
         # no chords, do inductive step
         if len(chords) == 0: 
-            vp_node = cyc.nodes[v1].next
+            vp_node = cyc_head.next
             vp = vp_node.data
             
             vp_1 = vp_node.next.data
@@ -128,14 +131,14 @@ def color(cyc):
                 
                 u = G[vp][cw_next_index[vp][u]]
 
+            update_cycle_nodes(P_head)
             
             # remove vp and update cycle to include vp's neighbours
-            cyc.replace(vp, P_head)
+            replace_node_with_list(vp_node, P_head)
 
-            find_chords(cyc, vp_1)
-
+            find_chords(cyc_head, vp_1)
                         
-            color(cyc)
+            color(cyc_head)
 
             # now color vp
             coloring[vp] = next(c for c in [x,y] if c != coloring[vp_1])
@@ -145,27 +148,54 @@ def color(cyc):
         # chord found, split cycle
         else: 
             chord = chords.pop()
-            
+            a, b = chord
+            #display(cyc_head)
             # split on chord
-            left, right = cyc.split(chord)
+            right = split_cycle(a, b)
+            #display(cyc_head)
+            #display(right)
             
-            color(left)
+            color(cyc_head)
+
+            cycle_node[a.data] = right
+            cycle_node[b.data] = right.prev
+
             color(right)
             
             return
-        
-cycle = list2cycle(outer_face)
+
+
+faces, outer_face = find_faces(G, ccw_next_index)
+
+print("outer face", outer_face)
+
+# color list L 
+L = [0] * n
+for v in range(n):
+    L[v] = list(map(int, input().split()))
+
+# final coloring
+coloring = [-1] * n
+
+chords = deque() 
+
+# reference linked list node for each vertex if it is in cycle
+cycle_node = [None] * n
+
+cyc_head = list2cycle(outer_face)
+
+update_cycle_nodes(cyc_head)
 
 # begin by coloring two vertices on an arbitrary edge in outer cycle
-v1 = cycle.head.data
-v2 = cycle.head.prev.data
+v1 = cyc_head.data
+v2 = cyc_head.prev.data
 coloring[v1] = next(c for c in L[v1])
 coloring[v2] = next(c for c in L[v2] if c != coloring[v1])
 
 # build chords stack for initial cycle
-find_chords(cycle)
+find_chords(cyc_head)
 
-color(cycle)
+color(cyc_head)
 print("Coloring:", coloring)
 
 valid = color_checker(G, coloring)
