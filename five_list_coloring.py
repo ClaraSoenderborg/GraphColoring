@@ -51,10 +51,12 @@ def find_chords(head, stop_vertex = None):
         while True:
             if u == r:
                 break
-            
-            if cycle_node[u] is not None: # neighbor u is in cycle
+
+            # check if neighbor u is in cycle
+            if cycle_node[u] is not None: 
+                
+                # check that chord isnt already found
                 if (u, current.data) not in found_chords:
-                    # chord isnt already found
                     chords.append((current, cycle_node[u]))
                     found_chords.add((current.data, u))
             
@@ -149,14 +151,14 @@ def color(cyc_head):
         else: 
             chord = chords.pop()
             a, b = chord
-            #display(cyc_head)
+            
             # split on chord
             right = split_cycle(a, b)
-            #display(cyc_head)
-            #display(right)
-            
+
+            # color left side of split
             color(cyc_head)
 
+            # right side of split has new nodes for chord vertices, update them before coloring
             cycle_node[a.data] = right
             cycle_node[b.data] = right.prev
 
@@ -177,6 +179,7 @@ for v in range(n):
 # final coloring
 coloring = [-1] * n
 
+# stack of tuples of Node
 chords = deque() 
 
 # reference linked list node for each vertex if it is in cycle
