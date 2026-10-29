@@ -10,10 +10,7 @@ ys = np.random.randint(0, 1000, V)
 
 coords = np.stack((xs, ys), axis=-1)
 
-
-g, pos = gt.triangulation(coords)
-
-gt.graph_draw(g, pos=pos, output="graph_drawings/output.svg")
+g, pos = gt.triangulation(coords, type="delaunay")
 
 planar, embedding = gt.is_planar(g, embedding=True)
 assert planar 

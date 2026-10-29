@@ -15,12 +15,15 @@ n = int(input())
 G = [-1] * n
 
 # get next counterclockwise neighbor index from edge 
-ccw_next_index = defaultdict(lambda: defaultdict(int))
-cw_next_index = defaultdict(lambda: defaultdict(int))
+ccw_next_index = {}
+cw_next_index = {}
 
 # get edges for each vertex, enumarated starting at 0 
 for v in range(n):
     neighbors = list(map(int, input().split()))
+
+    ccw_next_index[v] = {}
+    cw_next_index[v] = {}
 
     for i, u in enumerate(neighbors):
         ccw_next_index[v][u] = (i - 1) % len(neighbors)
@@ -32,6 +35,9 @@ for v in range(n):
 def update_cycle_nodes(cyc_head):
     global cycle_node
 
+    if cyc_head is None:
+        print("cyc_head is none here")
+
     current = cyc_head
     while True:
         cycle_node[current.data] = current
@@ -39,9 +45,11 @@ def update_cycle_nodes(cyc_head):
         if current == cyc_head:
             break
 
+
 # find chords either for entire cycle (default) or only for new vertices in cycle
 def find_chords(head, stop_vertex = None):
     global chords
+    
 
     found_chords = set()
 

@@ -13,6 +13,8 @@ def find_faces(G, ccw_next_index):
 
     used_edges = set()
 
+    outer_face = None
+
     for v, neighbors in enumerate(G):
         for u in neighbors:    
             face = [v]
@@ -34,6 +36,11 @@ def find_faces(G, ccw_next_index):
 
             # add face to faces
             if (current == v):
+                if len(face) > 3:
+                    if outer_face is None:
+                        outer_face = face
+                    else:
+                        raise ValueError("Face", face, "discovered with more than 3 vertices, but outer face", outer_face, "has already been found")
                 faces.append(face)
 
     outer_face = max(faces, key=len)
