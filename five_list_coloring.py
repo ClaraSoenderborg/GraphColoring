@@ -3,6 +3,10 @@ from collections import deque
 from find_faces import find_faces
 from color_checker import color_checker
 from double_linked_list import *
+import sys
+
+sys.setrecursionlimit(10**6)
+
 
 # no. of vertices
 n = int(input())
@@ -87,7 +91,6 @@ def is_triangle(cyc_head):
     return True
 
 
-# takes cycle, chords in cycle
 def color(cyc_head):
     global coloring
     global L
