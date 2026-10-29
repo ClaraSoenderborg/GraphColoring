@@ -5,6 +5,7 @@ from color_checker import color_checker
 from double_linked_list import *
 import sys
 
+# to handle graphs with n >= 2000
 sys.setrecursionlimit(10**6)
 
 
@@ -34,9 +35,6 @@ for v in range(n):
 
 def update_cycle_nodes(cyc_head):
     global cycle_node
-
-    if cyc_head is None:
-        print("cyc_head is none here")
 
     current = cyc_head
     while True:

@@ -3,17 +3,20 @@ import numpy as np
 
 V = int(input())
 
-print(V)
 
-xs = np.random.randint(0, 1000, V)
-ys = np.random.randint(0, 1000, V)
+xs = np.random.randint(0, 10_000, V)
+ys = np.random.randint(0, 10_000, V)
 
 coords = np.stack((xs, ys), axis=-1)
 
 g, pos = gt.triangulation(coords, type="delaunay")
 
+g = gt.extract_largest_component(g, prune=True)
+
 planar, embedding = gt.is_planar(g, embedding=True)
 assert planar 
+
+print(g.num_vertices())
 
 edge_by_index = {
     int(g.edge_index[e]): e
