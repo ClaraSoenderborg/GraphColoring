@@ -13,6 +13,13 @@ g, pos = gt.triangulation(coords, type="delaunay")
 
 g = gt.extract_largest_component(g, prune=True)
 
+# uncomment to make triangular 
+#gt.make_maximal_planar(g)
+
+# uncomment to draw
+#pos = gt.planar_layout(g)
+#gt.graph_draw(g, pos=pos, output="graph_drawings/output.svg")
+
 planar, embedding = gt.is_planar(g, embedding=True)
 assert planar 
 
