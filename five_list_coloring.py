@@ -6,7 +6,7 @@ from double_linked_list import *
 import sys
 
 # to handle graphs with n >= 2000
-sys.setrecursionlimit(10**6)
+sys.setrecursionlimit(10**5)
 
 def parse(input):
     lines = iter(input.splitlines())
@@ -54,6 +54,8 @@ def solve(G, L, cw_next_index, ccw_next_index):
 
     # reference linked list node for each vertex if it is in cycle
     cycle_node = [None] * n
+
+    recursion_depth = 0
 
     def update_cycle_nodes(cyc_head):
 
@@ -115,8 +117,12 @@ def solve(G, L, cw_next_index, ccw_next_index):
 
         return True
 
+    max_depth = 0
+    def color(cyc_head, depth=1):
 
-    def color(cyc_head):
+        # for recursion depth analysis
+        nonlocal max_depth 
+        max_depth = max(max_depth, depth)
 
         v1 = cyc_head.data
         v2 = cyc_head.prev.data
@@ -164,7 +170,7 @@ def solve(G, L, cw_next_index, ccw_next_index):
 
                 find_chords(cyc_head, vp_1)
                             
-                color(cyc_head)
+                color(cyc_head, depth + 1)
 
                 # now color vp
                 coloring[vp] = next(c for c in [x,y] if c != coloring[vp_1])
@@ -180,13 +186,13 @@ def solve(G, L, cw_next_index, ccw_next_index):
                 right = split_cycle(a, b)
 
                 # color left side of split
-                color(cyc_head)
+                color(cyc_head, depth + 1)
 
                 # right side of split has new nodes for chord vertices, update them before coloring
                 cycle_node[a.data] = right
                 cycle_node[b.data] = right.prev
 
-                color(right)
+                color(right, depth + 1)
                 
                 return
 
@@ -207,15 +213,16 @@ def solve(G, L, cw_next_index, ccw_next_index):
     find_chords(cyc_head)
 
     color(cyc_head)
-    return coloring
+    return coloring, max_depth
 
 def run(input):
     G, L, cw, ccw = parse(input)
-    solve(G, L, cw, ccw)
+    return solve(G, L, cw, ccw)
 
 if __name__ == "__main__":
     G, L, cw, ccw = parse(sys.stdin.read())
-    coloring = solve(G, L, cw, ccw)
+    coloring, depth = solve(G, L, cw, ccw)
     print(coloring)
+    print("max recursion depth was", depth)
     valid = color_checker(G, coloring)
     print("Color validity is", valid)
