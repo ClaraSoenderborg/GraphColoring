@@ -17,7 +17,8 @@ def parse(input):
     # planar graph, each vertex maps to an ordered list of neighbour vertices in clockwise order
     G = [-1] * n
 
-    # get next counterclockwise neighbor index from edge 
+    # get next counterclockwise neighbor index from edge
+    # nested dicts, will have 2m size each, O(n) 
     ccw_next_index = {}
     cw_next_index = {}
 
@@ -55,10 +56,9 @@ def solve(G, L, cw_next_index, ccw_next_index):
     # reference linked list node for each vertex if it is in cycle
     cycle_node = [None] * n
 
-    recursion_depth = 0
-
+    # add nodes in cycle to cycle_node array. 
+    # run once for entire cycle, then only for P (neighbors of vp)
     def update_cycle_nodes(cyc_head):
-
         current = cyc_head
         while True:
             cycle_node[current.data] = current
@@ -98,7 +98,7 @@ def solve(G, L, cw_next_index, ccw_next_index):
             if current == head or current.data == stop_vertex:
                 break
         
-
+    # ensure no interior vertices for triangular graphs
     def is_triangle(cyc_head):
         if not cyc_head.is_triangle():
             return False
@@ -118,6 +118,8 @@ def solve(G, L, cw_next_index, ccw_next_index):
         return True
 
     max_depth = 0
+
+    # 5 list coloring of near-triangular plane graph
     def color(cyc_head, depth=1):
 
         # for recursion depth analysis

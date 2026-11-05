@@ -6,14 +6,14 @@ class Node:
     def is_triangle(self):
         return self.next.next.next == self
 
-
+# O(n) where n = len(list)
 def list2cycle(list):
     head = None
     for v in list:
         head = insert_at_end(head, v)
     return head
 
-
+# helper function for debug
 def display(head):
     current = head
     while True:
@@ -23,6 +23,7 @@ def display(head):
             break
     print()
 
+# O(1)
 def insert_at_end(head, data):
     new_node = Node(data)
 
@@ -37,7 +38,7 @@ def insert_at_end(head, data):
     
     return head
 
-
+# O(n') where n' = #nodes in 'new_head' linked list
 def replace_node_with_list(node, new_head):
     new_head.prev = node.prev
 
@@ -52,6 +53,8 @@ def replace_node_with_list(node, new_head):
 
     return new_head.prev
 
+# O(1) time 
+# 2 new nodes for each split
 def split_cycle(a, b):
     a2, b2 = Node(a.data), Node(b.data)
 
