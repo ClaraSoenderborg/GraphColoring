@@ -1,7 +1,9 @@
 import timeit
 from pathlib import Path
 import five_list_coloring as five_list_coloring
-import old_versions.five_list_coloring_v1 as five_list_coloring_v1
+import old_versions.v1.five_list_coloring as five_list_coloring_v1
+import old_versions.v2.five_list_coloring as five_list_coloring_v2
+import old_versions.v3.five_list_coloring as five_list_coloring_v3
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.ticker import ScalarFormatter
@@ -21,73 +23,97 @@ input_files = {
     50_000: ["tri_50_000_a", "tri_50_000_b", "tri_50_000_c"],
     100_000: ["tri_100_000_a", "tri_100_000_b", "tri_100_000_c"],
 }
-
+fields = ["depths", "v1", "v2", "v3", "v4"]
 parser = argparse.ArgumentParser()
-parser.add_argument("--rerun", action="store_true")
-
+parser.add_argument("--rerun",
+                    nargs="*",
+                    choices=fields,
+                    default=None)
 args = parser.parse_args()
 
-if stats_file.exists() and not args.rerun:
-    data = json.loads(stats_file.read_text())
-    sizes = data["sizes"]
-    times = data["times"]
-    depths = data["depths"]
-    v1_times = data["v1_times"]
-else:
-    sizes = []
-    times = []
-    v1_times = []
-    depths = []
+sizes = list(input_files)
+data = json.loads(stats_file.read_text()) if stats_file.exists() else {}
+
+if args.rerun is not None:
+    rerun_fields = set(args.rerun or [])
+    
+    if len(rerun_fields) == 0:
+        rerun_fields = fields
+    
+    results = {field:[] for field in rerun_fields}
 
     for size, files in input_files.items():
         ts = []
         v1_ts = []
+        v2_ts = []
+        v3_ts = []
         ds = []
         for file in files: 
-            data = (input_dir / file).read_text()
+            input_str = (input_dir / file).read_text()
 
-            # according to official docs, you should use min of vector: https://docs.python.org/3/library/timeit.html#python-interface
-            t = min(timeit.repeat(
-                    lambda: five_list_coloring.run(data),
-                    number=1,
-                    repeat=5
-                    ))
-            ts.append(t*1000) # turn from seconds to milliseconds
-
-            # get max recursion depth 
-            _, depth = five_list_coloring.run(data)
-            ds.append(depth)
-
-            if size <= 10000:
-                # v1 of five_list_coloring
-                v1_t = min(timeit.repeat(
-                        lambda: five_list_coloring_v1.run(data),
+            if "depths" in rerun_fields:
+                # get max recursion depth 
+                _, depth = five_list_coloring.run(input_str)
+                ds.append(depth)
+            
+            if "v1" in rerun_fields:
+                if size <= 10000:
+                    v1_t = min(timeit.repeat(
+                            lambda: five_list_coloring_v1.run(input_str),
+                            number=1,
+                            repeat=3
+                            ))
+                    v1_ts.append(v1_t*1000)
+            
+            if "v2" in rerun_fields:
+                v2_t = min(timeit.repeat(
+                        lambda: five_list_coloring_v2.run(input_str),
                         number=1,
-                        repeat=3
+                        repeat=5
                         ))
-                v1_ts.append(v1_t*1000)
+                v2_ts.append(v2_t*1000)
+
+            if "v3" in rerun_fields:
+                v3_t = min(timeit.repeat(
+                        lambda: five_list_coloring_v3.run(input_str),
+                        number=1,
+                        repeat=5
+                        ))
+                v3_ts.append(v3_t*1000) # turn from seconds to milliseconds
+
+            if "v4" in rerun_fields:
+                # according to official docs, you should use min of vector: https://docs.python.org/3/library/timeit.html#python-interface
+                t = min(timeit.repeat(
+                        lambda: five_list_coloring.run(input_str),
+                        number=1,
+                        repeat=5
+                        ))
+                ts.append(t*1000) # turn from seconds to milliseconds
             
         
-        sizes.append(size)
-        times.append(float(np.median(ts)))
-        depths.append(int(np.max(ds)))
-        
-        if size <= 10000: 
-            v1_times.append(float(np.median(v1_ts)))
-        
+        if "depths" in rerun_fields:
+            results["depths"].append(int(np.max(ds)))
+        if "v1" in rerun_fields and size <= 10_000: 
+            results["v1"].append(float(np.median(v1_ts)))
+        if "v2" in rerun_fields:
+            results["v2"].append(float(np.median(v2_ts)))
+        if "v3" in rerun_fields:
+            results["v3"].append(float(np.median(v3_ts)))
+        if "v4" in rerun_fields:
+            results["v4"].append(float(np.median(ts)))
 
-    stats_file.write_text(json.dumps({
-        "sizes": sizes,
-        "times": times,
-        "v1_times": v1_times,
-        "depths": depths,
-    }))
+    for field, values in results.items():
+        data[field] = values
+    
+    stats_file.write_text(json.dumps(data))
 
 fig1, ax1 = plt.subplots()
 
-ax1.plot(sizes[:4], v1_times, "r-o", label="Version 1")
-ax1.plot(sizes, times, "b-o", label="Current version")
-ax1.set_xlabel("# of vertices in graph")
+ax1.plot(sizes[:4], data["v1"], "r--o", label="Version 1")
+ax1.plot(sizes, data["v2"], "m--o", label="Version 2")
+ax1.plot(sizes, data["v3"], "g--o", label="Version 3")
+ax1.plot(sizes, data["v4"], "b--o", label="Version 4")
+ax1.set_xlabel("Number of vertices in graph")
 ax1.set_ylabel("Milliseconds")
 ax1.set_yscale("log")
 ax1.set_xscale("log")
@@ -97,7 +123,7 @@ ax1.legend()
 ax1.set_title("Running time for different versions of implementation")
 
 fig2, ax2 = plt.subplots()
-ax2.plot(sizes, depths, "g-s", label="Max recursion depth for current version")
+ax2.plot(sizes, data["depths"], "g-s", label="Max recursion depth for current version")
 ax2.set_ylabel("Maximum recursion depth")
 ax2.set_xlabel("# of vertices in graph")
 ax2.set_title("Maximum recursion depth reached for current implementation")

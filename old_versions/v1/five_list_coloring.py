@@ -1,8 +1,7 @@
 from collections import defaultdict
 from collections import deque
 import sys
-from .find_faces_v1 import find_faces
-from .color_checker_v1 import color_checker
+from .find_faces import find_faces
 
 sys.setrecursionlimit(10**5)
 
@@ -173,5 +172,3 @@ if __name__ == "__main__":
     G, L, cw, ccw = parse(sys.stdin.read())
     coloring = solve(G, L, cw, ccw)
     print(coloring)
-    valid = color_checker(G, coloring)
-    print("Color validity is", valid)
