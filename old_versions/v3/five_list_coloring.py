@@ -4,7 +4,7 @@ import sys
 from .find_faces import find_faces
 from .double_linked_list import *
 
-sys.setrecursionlimit(10**5)
+sys.setrecursionlimit(10**6)
 
 def parse(input):
     lines = iter(input.splitlines())
