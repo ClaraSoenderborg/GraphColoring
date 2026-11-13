@@ -3,15 +3,14 @@ import numpy as np
 
 V = int(input())
 
-
-xs = np.random.randint(0, 10_000, V)
-ys = np.random.randint(0, 10_000, V)
+xs = np.random.randint(0, 100_000, V)
+ys = np.random.randint(0, 100_000, V)
 
 coords = np.stack((xs, ys), axis=-1)
 
 g, pos = gt.triangulation(coords, type="delaunay")
 
-g = gt.extract_largest_component(g, prune=True)
+#g = gt.extract_largest_component(g, prune=True)
 
 # uncomment to make triangular 
 #gt.make_maximal_planar(g)

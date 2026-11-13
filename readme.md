@@ -7,6 +7,9 @@ Version 1 is a naive approach to an implementation of the algorithm. The outer c
 
 Based on commit b2d3b50
 
+### V1.1
+Add logic for checking triangular cycle has no interior vertices by checking for interior vertices, instead of comparing cycle against all bounded faces. 
+
 ### V2
 Version 2 improves on the implementation by introducing a circular double linked list to represent the outer cycle. The entire cycle is still searched for chords each recursive call. A Cycle class is store the current head node of the cycle as well as a table that maps vertices in outer cycle to linked list nodes. The representation of the graph is changed to a 2D list instead of a Python dict. Check for triangle (base) case by checking for interior vertices, not matching faces. 
 

@@ -2,6 +2,7 @@ import timeit
 from pathlib import Path
 import five_list_coloring as five_list_coloring
 import old_versions.v1.five_list_coloring as five_list_coloring_v1
+import old_versions.v1_1.five_list_coloring as five_list_coloring_v1_1
 import old_versions.v2.five_list_coloring as five_list_coloring_v2
 import old_versions.v3.five_list_coloring as five_list_coloring_v3
 import numpy as np
@@ -23,7 +24,7 @@ input_files = {
     50_000: ["tri_50_000_a", "tri_50_000_b", "tri_50_000_c"],
     100_000: ["tri_100_000_a", "tri_100_000_b", "tri_100_000_c"],
 }
-fields = ["depths", "v1", "v2", "v3", "v4"]
+fields = ["depths", "v1", "v1.1", "v2", "v3", "v4"]
 parser = argparse.ArgumentParser()
 parser.add_argument("--rerun",
                     nargs="*",
@@ -45,6 +46,7 @@ if args.rerun is not None:
     for size, files in input_files.items():
         ts = []
         v1_ts = []
+        v1_1_ts = []
         v2_ts = []
         v3_ts = []
         ds = []
@@ -56,20 +58,27 @@ if args.rerun is not None:
                 _, depth = five_list_coloring.run(input_str)
                 ds.append(depth)
             
-            if "v1" in rerun_fields:
-                if size <= 10000:
-                    v1_t = min(timeit.repeat(
-                            lambda: five_list_coloring_v1.run(input_str),
-                            number=1,
-                            repeat=3
-                            ))
-                    v1_ts.append(v1_t*1000)
+            if "v1" in rerun_fields and size <= 10000:
+                v1_t = min(timeit.repeat(
+                        lambda: five_list_coloring_v1.run(input_str),
+                        number=1,
+                        repeat=3
+                        ))
+                v1_ts.append(v1_t*1000)
+
+            if "v1.1" in rerun_fields and size <= 10000:   
+                v1_1_t = min(timeit.repeat(
+                        lambda: five_list_coloring_v1_1.run(input_str),
+                        number=1,
+                        repeat=3
+                        ))
+                v1_1_ts.append(v1_1_t*1000)
             
             if "v2" in rerun_fields:
                 v2_t = min(timeit.repeat(
                         lambda: five_list_coloring_v2.run(input_str),
                         number=1,
-                        repeat=5
+                        repeat=3
                         ))
                 v2_ts.append(v2_t*1000)
 
@@ -77,7 +86,7 @@ if args.rerun is not None:
                 v3_t = min(timeit.repeat(
                         lambda: five_list_coloring_v3.run(input_str),
                         number=1,
-                        repeat=5
+                        repeat=3
                         ))
                 v3_ts.append(v3_t*1000) # turn from seconds to milliseconds
 
@@ -86,7 +95,7 @@ if args.rerun is not None:
                 t = min(timeit.repeat(
                         lambda: five_list_coloring.run(input_str),
                         number=1,
-                        repeat=5
+                        repeat=3
                         ))
                 ts.append(t*1000) # turn from seconds to milliseconds
             
@@ -95,6 +104,8 @@ if args.rerun is not None:
             results["depths"].append(int(np.max(ds)))
         if "v1" in rerun_fields and size <= 10_000: 
             results["v1"].append(float(np.median(v1_ts)))
+        if "v1.1" in rerun_fields and size <= 10_000: 
+            results["v1.1"].append(float(np.median(v1_1_ts)))
         if "v2" in rerun_fields:
             results["v2"].append(float(np.median(v2_ts)))
         if "v3" in rerun_fields:
@@ -110,13 +121,14 @@ if args.rerun is not None:
 fig1, ax1 = plt.subplots()
 
 ax1.plot(sizes[:4], data["v1"], "r--o", label="Version 1")
+ax1.plot(sizes[:4], data["v1.1"], "y--o", label="Version 1.1")
 ax1.plot(sizes, data["v2"], "m--o", label="Version 2")
 ax1.plot(sizes, data["v3"], "g--o", label="Version 3")
 ax1.plot(sizes, data["v4"], "b--o", label="Version 4")
 ax1.set_xlabel("Number of vertices in graph")
 ax1.set_ylabel("Milliseconds")
-ax1.set_yscale("log")
-ax1.set_xscale("log")
+#ax1.set_yscale("log")
+#ax1.set_xscale("log")
 # ax1.xaxis.set_major_formatter(ScalarFormatter())
 # ax1.set_xticks(sizes)
 ax1.legend()
