@@ -7,9 +7,12 @@ import old_versions.v2.five_list_coloring as five_list_coloring_v2
 import old_versions.v3.five_list_coloring as five_list_coloring_v3
 import numpy as np
 import matplotlib.pyplot as plt
-from matplotlib.ticker import ScalarFormatter
 import argparse
 import json
+import sys
+
+sys.setrecursionlimit(10**6)
+
 
 root = Path(__file__).resolve().parent
 stats_file = root / "stats_results.json"
@@ -23,6 +26,9 @@ input_files = {
     10_000: ["tri_10_000_a", "tri_10_000_b", "tri_10_000_c"],
     50_000: ["tri_50_000_a", "tri_50_000_b", "tri_50_000_c"],
     100_000: ["tri_100_000_a", "tri_100_000_b", "tri_100_000_c"],
+    500_000: ["tri_500_000_a", "tri_500_000_b", "tri_500_000_c"],
+    1_000_000: ["tri_1_000_000_a", "tri_1_000_000_b", "tri_1_000_000_c"],
+
 }
 fields = ["depths", "v1", "v1.1", "v2", "v3", "v4"]
 parser = argparse.ArgumentParser()
@@ -66,7 +72,7 @@ if args.rerun is not None:
                         ))
                 v1_ts.append(v1_t*1000)
 
-            if "v1.1" in rerun_fields and size <= 10000:   
+            if "v1.1" in rerun_fields and size <= 10_000:   
                 v1_1_t = min(timeit.repeat(
                         lambda: five_list_coloring_v1_1.run(input_str),
                         number=1,
@@ -74,7 +80,7 @@ if args.rerun is not None:
                         ))
                 v1_1_ts.append(v1_1_t*1000)
             
-            if "v2" in rerun_fields:
+            if "v2" in rerun_fields and size <= 100_000:
                 v2_t = min(timeit.repeat(
                         lambda: five_list_coloring_v2.run(input_str),
                         number=1,
@@ -106,7 +112,7 @@ if args.rerun is not None:
             results["v1"].append(float(np.median(v1_ts)))
         if "v1.1" in rerun_fields and size <= 10_000: 
             results["v1.1"].append(float(np.median(v1_1_ts)))
-        if "v2" in rerun_fields:
+        if "v2" in rerun_fields and size <= 100_000:
             results["v2"].append(float(np.median(v2_ts)))
         if "v3" in rerun_fields:
             results["v3"].append(float(np.median(v3_ts)))
@@ -118,24 +124,33 @@ if args.rerun is not None:
     
     stats_file.write_text(json.dumps(data))
 
-fig1, ax1 = plt.subplots()
+fig1, ax1 = plt.subplots(ncols=2)
+ax1[0].plot(sizes[:4], data["v1"], "r--o", label="Version 1")
+ax1[0].plot(sizes[:4], data["v1.1"], "y--o", label="Version 1.1")
+ax1[0].plot(sizes[:6], data["v2"], "m--o", label="Version 2")
+ax1[0].plot(sizes[:6], data["v3"][:6], "g--o", label="Version 3")
+ax1[0].plot(sizes[:6], data["v4"][:6], "b--o", label="Version 4")
+ax1[0].set_xlabel("Number of vertices in graph")
+ax1[0].set_ylabel("Milliseconds")
+#ax1[0].set_yscale("log")
+#ax1[0].set_xscale("log")
+# ax1[0].xaxis.set_major_formatter(ScalarFormatter())
+ax1[0].ticklabel_format(useMathText=True)
+ax1[0].legend()
+ax1[0].set_title("Running time for different versions of implementation")
 
-ax1.plot(sizes[:4], data["v1"], "r--o", label="Version 1")
-ax1.plot(sizes[:4], data["v1.1"], "y--o", label="Version 1.1")
-ax1.plot(sizes, data["v2"], "m--o", label="Version 2")
-ax1.plot(sizes, data["v3"], "g--o", label="Version 3")
-ax1.plot(sizes, data["v4"], "b--o", label="Version 4")
-ax1.set_xlabel("Number of vertices in graph")
-ax1.set_ylabel("Milliseconds")
-#ax1.set_yscale("log")
-#ax1.set_xscale("log")
-# ax1.xaxis.set_major_formatter(ScalarFormatter())
-# ax1.set_xticks(sizes)
-ax1.legend()
-ax1.set_title("Running time for different versions of implementation")
+ax1[1].plot(sizes, data["v3"], "g--o", label="Version 3")
+ax1[1].plot(sizes, data["v4"], "b--o", label="Version 4")
+ax1[1].set_xlabel("Number of vertices in graph")
+ax1[1].set_ylabel("Milliseconds")
+ax1[1].set_title("Running time for v3 and v4 for very large graphs")
+ax1[1].ticklabel_format(useMathText=True)
+ax1[1].legend()
+
 
 fig2, ax2 = plt.subplots()
 ax2.plot(sizes, data["depths"], "g-s", label="Max recursion depth for current version")
+ax2.ticklabel_format(useOffset=False, style='plain')
 ax2.set_ylabel("Maximum recursion depth")
 ax2.set_xlabel("# of vertices in graph")
 ax2.set_title("Maximum recursion depth reached for current implementation")

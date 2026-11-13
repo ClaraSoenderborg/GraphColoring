@@ -6,7 +6,7 @@ from double_linked_list import *
 import sys
 
 # to handle graphs with n >= 2000
-sys.setrecursionlimit(10**5)
+sys.setrecursionlimit(10**6)
 
 def parse(input):
     lines = iter(input.splitlines())
