@@ -200,6 +200,7 @@ def solve(G, L, cw_next_index, ccw_next_index):
 
 
     _, outer_face = find_faces(G, ccw_next_index)
+    print("outer face has length:", len(outer_face))
 
     cyc_head = list2cycle(outer_face)
 
@@ -224,7 +225,7 @@ def run(input):
 if __name__ == "__main__":
     G, L, cw, ccw = parse(sys.stdin.read())
     coloring, depth = solve(G, L, cw, ccw)
-    print(coloring)
+    #print(coloring)
     print("max recursion depth was", depth)
     valid = color_checker(G, coloring)
     print("Color validity is", valid)

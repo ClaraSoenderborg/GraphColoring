@@ -1,43 +1,49 @@
 import graph_tool.all as gt
 import numpy as np
 
-V = int(input())
 
-xs = np.random.randint(0, 100_000, V)
-ys = np.random.randint(0, 100_000, V)
 
-coords = np.stack((xs, ys), axis=-1)
 
-g, pos = gt.triangulation(coords, type="delaunay")
+def print_graph(g, embedding):
+    print(g.num_vertices())
 
-g = gt.extract_largest_component(g, prune=True)
+    edge_by_index = {
+        int(g.edge_index[e]): e
+        for e in g.edges()
+    }
 
-# uncomment to make triangular 
-#gt.make_maximal_planar(g)
+    G = [[] for _ in range(g.num_vertices())]
 
-# uncomment to draw
-#pos = gt.planar_layout(g)
-#gt.graph_draw(g, pos=pos, output="graph_drawings/output.svg")
+    for v in g.vertices():
+        for edge_index in embedding[v]:  # clockwise order
+            e = edge_by_index[int(edge_index)]
+            neighbor = e.target() if e.source() == v else e.source()
+            G[int(v)].append(int(neighbor))
+        print(*G[int(v)])
 
-planar, embedding = gt.is_planar(g, embedding=True)
-assert planar 
+    colors = [1, 2, 3, 4, 5]
+    for v in range(g.num_vertices()):
+        print(*colors)
 
-print(g.num_vertices())
+if __name__ == "__main__":
+    V = int(input())
 
-edge_by_index = {
-    int(g.edge_index[e]): e
-    for e in g.edges()
-}
+    xs = np.random.randint(0, 100_000, V)
+    ys = np.random.randint(0, 100_000, V)
 
-G = [[] for _ in range(g.num_vertices())]
+    coords = np.stack((xs, ys), axis=-1)
 
-for v in g.vertices():
-    for edge_index in embedding[v]:  # clockwise order
-        e = edge_by_index[int(edge_index)]
-        neighbor = e.target() if e.source() == v else e.source()
-        G[int(v)].append(int(neighbor))
-    print(*G[int(v)])
+    g, pos = gt.triangulation(coords, type="delaunay")
 
-colors = [1, 2, 3, 4, 5]
-for v in range(g.num_vertices()):
-    print(*colors)
+    g = gt.extract_largest_component(g, prune=True)
+
+    # uncomment to make triangular 
+    #gt.make_maximal_planar(g)
+
+    # uncomment to draw
+    #pos = gt.planar_layout(g)
+    #gt.graph_draw(g, pos=pos, output="graph_drawings/output.svg")
+
+    planar, embedding = gt.is_planar(g, embedding=True)
+    assert planar 
+    print_graph(g, embedding)

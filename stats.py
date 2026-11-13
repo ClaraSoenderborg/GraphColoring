@@ -30,7 +30,7 @@ input_files = {
     1_000_000: ["tri_1_000_000_a", "tri_1_000_000_b", "tri_1_000_000_c"],
 
 }
-fields = ["depths", "v1", "v1.1", "v2", "v3", "v4"]
+fields = ["depths", "v1", "v1.1", "v2", "v3", "v4", "outerplanar"]
 parser = argparse.ArgumentParser()
 parser.add_argument("--rerun",
                     nargs="*",
@@ -119,6 +119,21 @@ if args.rerun is not None:
         if "v4" in rerun_fields:
             results["v4"].append(float(np.median(ts)))
 
+    if "outerplanar" in rerun_fields:
+        outerplanar_files = ["outerplanar_10_000_a", "outerplanar_10_000_b", "outerplanar_10_000_c"]
+        op_ts = []
+        for file in outerplanar_files:
+            input_str = (input_dir / file).read_text()
+
+            t = min(timeit.repeat(
+                    lambda: five_list_coloring.run(input_str),
+                    number=1,
+                    repeat=3
+                    ))
+            op_ts.append(t*1000)
+        
+        results["outerplanar"].append(int(np.median(op_ts)))
+    
     for field, values in results.items():
         data[field] = values
     
@@ -154,5 +169,10 @@ ax2.ticklabel_format(useOffset=False, style='plain')
 ax2.set_ylabel("Maximum recursion depth")
 ax2.set_xlabel("# of vertices in graph")
 ax2.set_title("Maximum recursion depth reached for current implementation")
+
+fig3, ax3 = plt.subplots()
+ax3.bar(["Delauney", "Outerplanar"], [data["v4"][3], data["outerplanar"][0]])
+ax3.set_ylabel("Milliseconds")
+ax3.set_title("Running time comparison for n=10.000 between Delauney and outerplanar triangulations")
 
 plt.show()
