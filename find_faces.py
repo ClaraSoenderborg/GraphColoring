@@ -1,4 +1,3 @@
-from double_linked_list import *
 
 # time complexity
 # - building ccw_next_index takes 2m, which is O(n)
@@ -7,7 +6,7 @@ from double_linked_list import *
 # this equals linear running time
 
 
-def find_faces(G, ccw_next_index):
+def find_faces(G, ccw_next):
 
     faces = []
 
@@ -27,12 +26,13 @@ def find_faces(G, ccw_next_index):
                 
                 used_edges.add((prev,current))
                 face.append(current)
+
+                # find next neighbor in counter-clockwise order
+                next = ccw_next[current][prev]
+                prev = current
                 
                 # find next neighbor in counter-clockwise order
-                next_index = ccw_next_index[current][prev]
-
-                prev = current
-                current = G[current][next_index]
+                current = next
 
             # add face to faces
             if (current == v):

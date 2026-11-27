@@ -19,17 +19,16 @@ def parse(input):
 
     # get next counterclockwise neighbor index from edge
     # nested dicts, will have 2m size each, O(n) 
-    ccw_next_index = [{} for _ in range(n)]
-    cw_next_index = [{} for _ in range(n)]
+    ccw_next = [{} for _ in range(n)]
+    cw_next = [{} for _ in range(n)]
 
     # get edges for each vertex, enumarated starting at 0 
     for v in range(n):
         neighbors = list(map(int, next(lines).split()))
 
-
         for i, u in enumerate(neighbors):
-            ccw_next_index[v][u] = (i - 1) % len(neighbors)
-            cw_next_index[v][u] = (i + 1) % len(neighbors)
+            ccw_next[v][u] = neighbors[(i - 1) % len(neighbors)]
+            cw_next[v][u] = neighbors[(i + 1) % len(neighbors)]
         
         G[v] = neighbors
 
@@ -38,10 +37,10 @@ def parse(input):
     for v in range(n):
         L[v] = list(map(int, next(lines).split()))
 
-    return G, L, cw_next_index, ccw_next_index
+    return G, L, cw_next, ccw_next
 
 
-def solve(G, L, cw_next_index, ccw_next_index):
+def solve(G, L, cw_next, ccw_next):
 
     n = len(G)
     
@@ -74,7 +73,7 @@ def solve(G, L, cw_next_index, ccw_next_index):
         while True:
             v = current.data
             l, r = current.prev.data, current.next.data
-            u = G[v][cw_next_index[v][l]]
+            u = cw_next[v][l]
 
             # go trough all inner neighbors of v
             while True:
@@ -89,7 +88,7 @@ def solve(G, L, cw_next_index, ccw_next_index):
                         chords.append((current, cycle_node[u]))
                         found_chords.add((current.data, u))
                 
-                u = G[v][cw_next_index[v][u]]
+                u = cw_next[v][u]
                 
             
             current = current.next
@@ -106,7 +105,7 @@ def solve(G, L, cw_next_index, ccw_next_index):
             v = current.data
             l, r = current.prev.data, current.next.data
             
-            if G[v][cw_next_index[v][l]] != r:
+            if cw_next[v][l] != r:
                 return False
             
             current = current.next
@@ -150,7 +149,7 @@ def solve(G, L, cw_next_index, ccw_next_index):
 
                 # build P (path of clockwise neighbors of vp from v1 to vp-1)
                 P_head = None
-                u = G[vp][cw_next_index[vp][v1]]
+                u = cw_next[vp][v1]
                 while(True):
                     if u == vp_1:
                         break
@@ -161,7 +160,7 @@ def solve(G, L, cw_next_index, ccw_next_index):
                     if x in L[u]: L[u].remove(x)
                     if y in L[u]: L[u].remove(y)
                     
-                    u = G[vp][cw_next_index[vp][u]]
+                    u = cw_next[vp][u]
 
                 update_cycle_nodes(P_head)
                 
@@ -197,7 +196,7 @@ def solve(G, L, cw_next_index, ccw_next_index):
                 return
 
 
-    _, outer_face = find_faces(G, ccw_next_index)
+    _, outer_face = find_faces(G, ccw_next)
 
     cyc_head = list2cycle(outer_face)
 
