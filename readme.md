@@ -22,4 +22,4 @@ Version 3 greatly reduces time spent looking for chords, by maintaining a stack.
 Based on commit 46ac84f
 
 ### V4
-The current version of the implementation. The Cycle class is made obsolete by introducing a Python list which for index i stores either None or a Node if vertex i has at some point been a cycle vertex. 
+The current version of the implementation. The Cycle class is made obsolete by introducing a Python list which for index i stores either None or a Node if vertex i has at some point been a cycle vertex. The cw and ccw nested dictionaries are now lists of dictionaries. 

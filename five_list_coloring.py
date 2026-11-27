@@ -19,15 +19,13 @@ def parse(input):
 
     # get next counterclockwise neighbor index from edge
     # nested dicts, will have 2m size each, O(n) 
-    ccw_next_index = {}
-    cw_next_index = {}
+    ccw_next_index = [{} for _ in range(n)]
+    cw_next_index = [{} for _ in range(n)]
 
     # get edges for each vertex, enumarated starting at 0 
     for v in range(n):
         neighbors = list(map(int, next(lines).split()))
 
-        ccw_next_index[v] = {}
-        cw_next_index[v] = {}
 
         for i, u in enumerate(neighbors):
             ccw_next_index[v][u] = (i - 1) % len(neighbors)
@@ -200,7 +198,6 @@ def solve(G, L, cw_next_index, ccw_next_index):
 
 
     _, outer_face = find_faces(G, ccw_next_index)
-    print("outer face has length:", len(outer_face))
 
     cyc_head = list2cycle(outer_face)
 
