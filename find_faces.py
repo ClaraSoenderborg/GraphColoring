@@ -42,7 +42,9 @@ def find_faces(G, ccw_next):
                         raise ValueError("Face", face, "discovered with more than 3 vertices, but outer face", outer_face, "has already been found")
                 else:
                     faces.append(face)
-    
+
+    if outer_face is None:
+        outer_face = faces[0]
     return (faces, outer_face)
 
 
