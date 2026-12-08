@@ -1,5 +1,26 @@
 # 5 list coloring of a plane graph
 
+Implementation of Thomassen's proof of 5-choosability is in `five-list-coloring.py`. It depends on the function `find_faces` in `find_faces.py` and all functions and classes in `double_linked_list.py`. For testing purposes, it also uses `color_checker` function in `color_checker.py` to check that a coloring is valid.  
+
+To run the implementation on a graph, run `python five_list_coloring.py < input`, where input is a text file with the following structure: 
+```
+n (number of vertices)
+adjacent neighbors of vertex 0 in clockwise order
+adjacent neighbors of vertex 1 in clockwise order
+...
+adjacent neighbors of vertex n-1 in clockwise order
+color list of vertex 0
+color list of vertex 1
+...
+color list of vertex n-1
+```
+
+## Generating graphs
+Under `generators/` are two files for generating Delauney triangulations. `generate_triangulations.py` generates a near-triangulation, and `generate_outerplanar.py` generates a maximal outerplanar graph. Both use the `graph-tool` module, as well as `NumPy`. 
+
+## Experiments
+Experiments are run through the `stats.py` file. Using the module `Matplotlib`, it draws the plots using data from the `stats_results.json` file. To rerun an experiment, use the flag `--rerun` to rerun all experiments and plot them, or followed by space separated keywords for what to rerun. E.g. to run the running time experiment for version 4, run `python stats.py --rerun v4`. The possible keywords are: `["depths", "v1", "v1.1", "v2", "v3", "v4", "outerplanar"]`. 
+
 
 ## Versions
 ### V1
