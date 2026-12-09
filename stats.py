@@ -64,7 +64,7 @@ if args.rerun is not None:
                 _, depth = five_list_coloring.run(input_str)
                 ds.append(depth)
             
-            if "v1" in rerun_fields and size <= 10000:
+            if "v1" in rerun_fields and size <= 10_000:
                 v1_t = min(timeit.repeat(
                         lambda: five_list_coloring_v1.run(input_str),
                         number=1,
@@ -101,7 +101,7 @@ if args.rerun is not None:
                 t = min(timeit.repeat(
                         lambda: five_list_coloring.run(input_str),
                         number=1,
-                        repeat=3
+                        repeat=3,
                         ))
                 ts.append(t*1000) # turn from seconds to milliseconds
             
@@ -132,47 +132,48 @@ if args.rerun is not None:
                     ))
             op_ts.append(t*1000)
         
-        results["outerplanar"].append(int(np.median(op_ts)))
+        results["outerplanar"].append(float(np.median(op_ts)))
     
     for field, values in results.items():
         data[field] = values
     
     stats_file.write_text(json.dumps(data))
 
-fig1, ax1 = plt.subplots(ncols=2)
-ax1[0].plot(sizes[:4], data["v1"], "r--o", label="Version 1")
-ax1[0].plot(sizes[:4], data["v1.1"], "y--o", label="Version 1.1")
-ax1[0].plot(sizes[:6], data["v2"], "m--o", label="Version 2")
-ax1[0].plot(sizes[:6], data["v3"][:6], "g--o", label="Version 3")
-ax1[0].plot(sizes[:6], data["v4"][:6], "b--o", label="Version 4")
-ax1[0].set_xlabel("Number of vertices in graph")
-ax1[0].set_ylabel("Milliseconds")
-#ax1[0].set_yscale("log")
-#ax1[0].set_xscale("log")
-# ax1[0].xaxis.set_major_formatter(ScalarFormatter())
-ax1[0].ticklabel_format(useMathText=True)
-ax1[0].legend()
-ax1[0].set_title("Running time for different versions of implementation")
-
-ax1[1].plot(sizes, data["v3"], "g--o", label="Version 3")
-ax1[1].plot(sizes, data["v4"], "b--o", label="Version 4")
-ax1[1].set_xlabel("Number of vertices in graph")
-ax1[1].set_ylabel("Milliseconds")
-ax1[1].set_title("Running time for v3 and v4 for very large graphs")
-ax1[1].ticklabel_format(useMathText=True)
-ax1[1].legend()
-
+fig1, ax1 = plt.subplots()
+ax1.plot(sizes[:4], data["v1"], "r--o", label="Version 1")
+ax1.plot(sizes[:4], data["v1.1"], "y--o", label="Version 1.1")
+ax1.plot(sizes[:6], data["v2"], "m--o", label="Version 2")
+ax1.plot(sizes[:6], data["v3"][:6], "g--o", label="Version 3")
+ax1.plot(sizes[:6], data["v4"][:6], "b--o", label="Version 4")
+ax1.set_xlabel("Number of vertices in graph")
+ax1.set_ylabel("Milliseconds")
+#ax1.set_yscale("log")
+#ax1.set_xscale("log")
+# ax1.xaxis.set_major_formatter(ScalarFormatter())
+ax1.ticklabel_format(useMathText=True)
+ax1.legend()
+ax1.set_title("Running time for different versions of implementation")
 
 fig2, ax2 = plt.subplots()
 ax2.plot(sizes, data["depths"], "g-s", label="Max recursion depth for current version")
 ax2.ticklabel_format(useOffset=False, style='plain')
 ax2.set_ylabel("Maximum recursion depth")
-ax2.set_xlabel("# of vertices in graph")
+ax2.set_xlabel("Number of vertices in graph")
 ax2.set_title("Maximum recursion depth reached for current implementation")
 
 fig3, ax3 = plt.subplots()
-ax3.bar(["Delauney", "Outerplanar"], [data["v4"][3], data["outerplanar"][0]])
-ax3.set_ylabel("Milliseconds")
-ax3.set_title("Running time comparison for n=10.000 between Delauney and outerplanar triangulations")
+ax3.barh(["Delauney", "Outerplanar"], [data["v4"][3], data["outerplanar"][0]], align='center')
+ax3.set_xlabel("Milliseconds")
+ax3.set_title("Running time comparison for n=10.000 between normal Delauney and outerplanar triangulations")
+
+fig4, ax4 = plt.subplots()
+
+ax4.plot(sizes, data["v3"], "g--o", label="Version 3")
+ax4.plot(sizes, data["v4"], "b--o", label="Version 4")
+ax4.set_xlabel("Number of vertices in graph")
+ax4.set_ylabel("Milliseconds")
+ax4.set_title("Running time for v3 and v4 for very large graphs")
+ax4.ticklabel_format(useMathText=True)
+ax4.legend()
 
 plt.show()
